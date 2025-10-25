@@ -9,6 +9,7 @@ services:
     ports:
       - "9870:9870" 
       - "9000:9000"
+      - "8020:8020"
     volumes:
       - hadoop_namenode:/hadoop/dfs/name
     environment:
@@ -91,6 +92,56 @@ services:
     networks:
       - hadoop
 
+  hive-server:
+    image: bde2020/hive:2.3.2-postgresql-metastore
+    container_name: hive-server
+    environment:
+      - HIVE_METASTORE_URI=thrift://hive-metastore:9083
+      - HIVE_EXECUTION_ENGINE=mr
+      - HIVE_DB=metastore
+      - HIVE_USER=hive
+      - HIVE_PASSWORD=hive
+    ports:
+      - "10000:10000"
+    env_file:
+      - ./hadoop.env
+    depends_on:
+      - hive-metastore
+      - namenode
+      - datanode1
+    networks:
+      - hadoop
+
+  hive-metastore:
+    image: bde2020/hive:2.3.2-postgresql-metastore
+    container_name: hive-metastore
+    environment:
+      - HIVE_DB=metastore
+      - HIVE_USER=hive
+      - HIVE_PASSWORD=hive
+      - HIVE_METASTORE_PORT=9083
+      - POSTGRES_DB=metastore
+      - POSTGRES_USER=hive
+      - POSTGRES_PASSWORD=hive
+    ports:
+      - "9083:9083"
+    depends_on:
+      - postgres
+    networks:
+      - hadoop
+
+  postgres:
+    image: postgres:10
+    container_name: postgres
+    environment:
+      - POSTGRES_DB=metastore
+      - POSTGRES_USER=hive
+      - POSTGRES_PASSWORD=hive
+    ports:
+      - "5432:5432"
+    networks:
+      - hadoop
+
 volumes:
   hadoop_namenode:
   hadoop_datanode1:
@@ -98,3 +149,5 @@ volumes:
 
 networks:
   hadoop:
+    name: hadoop
+    driver: bridge
