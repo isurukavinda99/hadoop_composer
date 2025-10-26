@@ -122,6 +122,7 @@ services:
       - "9083:9083"
     volumes:
       - ./hive-config/hive-site.xml:/opt/hive/conf/hive-site.xml
+      - hive-metastore-db:/opt/hive/metastore_db
     depends_on:
       - postgres
     networks:
@@ -134,6 +135,8 @@ services:
       - POSTGRES_DB=metastore
       - POSTGRES_USER=hive
       - POSTGRES_PASSWORD=hive
+    volumes:
+    - hive-postgres-data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     networks:
@@ -143,6 +146,8 @@ volumes:
   hadoop_namenode:
   hadoop_datanode1:
   hadoop_datanode2:
+  hive-metastore-db:
+  hive-postgres-data:
 
 networks:
   hadoop:
