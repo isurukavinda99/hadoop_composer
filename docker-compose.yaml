@@ -10,8 +10,6 @@ services:
       - "9870:9870" 
       - "9000:9000"
       - "8020:8020"
-    volumes:
-      - hadoop_namenode:/hadoop/dfs/name
     environment:
       - CLUSTER_NAME=test
     env_file:
@@ -25,8 +23,6 @@ services:
     restart: always
     depends_on:
       - namenode
-    volumes:
-      - hadoop_datanode1:/hadoop/dfs/data
     environment:
       SERVICE_PRECONDITION: "namenode:9870"
     env_file:
@@ -40,8 +36,6 @@ services:
     restart: always
     depends_on:
       - namenode
-    volumes:
-      - hadoop_datanode2:/hadoop/dfs/data
     environment:
       SERVICE_PRECONDITION: "namenode:9870"
     env_file:
@@ -105,6 +99,8 @@ services:
       - "10000:10000"
     env_file:
       - ./hadoop.env
+    volumes:
+      - ./hive-config/hive-site.xml:/opt/hive/conf/hive-site.xml
     depends_on:
       - hive-metastore
       - namenode
@@ -116,15 +112,16 @@ services:
     image: bde2020/hive:2.3.2-postgresql-metastore
     container_name: hive-metastore
     environment:
-      - HIVE_DB=metastore
-      - HIVE_USER=hive
-      - HIVE_PASSWORD=hive
-      - HIVE_METASTORE_PORT=9083
-      - POSTGRES_DB=metastore
-      - POSTGRES_USER=hive
-      - POSTGRES_PASSWORD=hive
+      HIVE_METASTORE_URI: thrift://hive-metastore:9083
+      HIVE_METASTORE_USER: hive
+      HIVE_METASTORE_PASSWORD: hive
+      HIVE_METASTORE_DB_TYPE: postgres
+    env_file:
+      - ./hadoop.env
     ports:
       - "9083:9083"
+    volumes:
+      - ./hive-config/hive-site.xml:/opt/hive/conf/hive-site.xml
     depends_on:
       - postgres
     networks:
