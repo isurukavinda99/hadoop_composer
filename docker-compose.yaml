@@ -164,10 +164,10 @@ services:
       - resourcemanager
 
   spark-worker:
-    image: bde2020/spark-worker:3.0.0-hadoop3.2  # Changed from spark-master to spark-worker
+    image: bde2020/spark-worker:3.0.0-hadoop3.2
     container_name: spark-worker
     environment:
-      - SPARK_MASTER_URL=spark://spark-master:7077  # Added this line
+      - SPARK_MASTER_URL=spark://spark-master:7077
       - SPARK_WORKER_CORES=2
       - SPARK_WORKER_MEMORY=2G
       - SPARK_WORKER_PORT=8081
@@ -183,6 +183,24 @@ services:
     depends_on:
       - spark-master
 
+  jupyter-notebook:
+      image: jupyter/pyspark-notebook:latest
+      container_name: jupyter-notebook
+      restart: unless-stopped
+      environment:
+        JUPYTER_ENABLE_LAB: "yes"
+        SPARK_MASTER_URL: spark://spark-master:7077
+        JUPYTER_TOKEN: "hi"
+      ports:
+        - "8888:8888"
+      volumes:
+        - ./notebooks:/home/jovyan/work
+        - ./hadoop_conf:/opt/spark/conf
+      networks:
+       - hadoop
+      depends_on:
+       - spark-master
+       - spark-worker
 
 volumes:
   hadoop_namenode:
