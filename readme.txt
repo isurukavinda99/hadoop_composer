@@ -8,14 +8,8 @@ docker ps
 NameNode UI: http://localhost:9870
 ResourceManager UI: http://localhost:8088
 
-
-docker exec -it hive-metastore bash
-schematool -dbType postgres -info
-schematool -dbType postgres -initSchema
-hive --service hiveserver2 &
-
-beeline -u jdbc:hive2://localhost:10000
-
-
 # down composer
 docker-compose down
+
+
+docker run --rm -v "$(pwd)/hadoop_volume/namenode:/tmp/hadoop-root/dfs/name" --name hadoop-formatter apache/hadoop:3 hdfs namenode -format -force
