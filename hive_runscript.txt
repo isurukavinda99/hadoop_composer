@@ -1,0 +1,16 @@
+remove all volumes in postres and do this
+
+docker exec -it postgres psql -U hive -d metastore
+
+DROP SCHEMA public CASCADE;
+CREATE SCHEMA public;
+GRANT ALL ON SCHEMA public TO hive;
+GRANT ALL ON SCHEMA public TO public;
+\q
+
+docker exec -it hive-server /opt/hive/bin/schematool -dbType postgres -initSchema
+
+docker restart hive-server
+
+
+docker exec -it hive-server beeline -u jdbc:hive2://localhost:10000 -n root

@@ -1,0 +1,21 @@
+#1
+run main composer file
+
+#2
+run hdfs-watcher Docker file if container is not there
+docker build -t hdfs-watcher .
+docker run -d --name hdfs-watcher --network hadoop hdfs-watcher
+
+#3
+check kafka container running/ if not buld and run docker container
+
+#4
+check spark-trigger image is there
+
+#5
+go to the namenode and run mr-trigger
+
+#6
+run map reduce/ no need to run, copy csv is ok
+
+

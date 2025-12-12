@@ -12,4 +12,8 @@ ResourceManager UI: http://localhost:8088
 docker-compose down
 
 
+# upload file to name namenode
+
+
+
 docker run --rm -v "$(pwd)/hadoop_volume/namenode:/tmp/hadoop-root/dfs/name" --name hadoop-formatter apache/hadoop:3 hdfs namenode -format -force
